@@ -18,14 +18,14 @@ void	init_table(t_table *table)
 	if (!table->forks)
 	{
 		printf("Memory allocation failed\n");
-		exit(1);
+		return ;
 	}
 	table->philo = malloc(sizeof(t_philo) * table->no_of_philo);
 	if (!table->philo)
 	{
 		printf("Memory allocation failed\n");
 		free(table->forks);
-		exit(1);
+		return ;
 	}
 	pthread_mutex_init(&table->print_lock, NULL);
 	pthread_mutex_init(&table->meal_lock, NULL);
@@ -78,14 +78,14 @@ void	join_thread(t_table	*table, pthread_t monitor_thread)
 		if (pthread_join(table->philo[i].thread, NULL) != 0)
 		{
 			printf("Error joining philosopher thread %d\n", i);
-			exit (1);
+			return ;
 		}
 		i++;
 	}
 	if (pthread_join(monitor_thread, NULL) != 0)
 	{
 		printf("Error joining monitor thread\n");
-		exit(1);
+		return ;
 	}
 }
 
@@ -102,16 +102,18 @@ void	create_thread(t_table	*table)
 		{
 			printf("Error: Failed to create philosopher thread %d\n", i + 1);
 			table->philo[i].thread = 0;
-			exit (1);
+			return ;
 		}
 		i++;
 	}
 	ft_usleep(10);
+	if (table->no_of_philo == 1)
+		return ;
 	if (pthread_create(&monitor_thread, NULL,
 			monitor_philosophers, (void *)table) != 0)
 	{
 		printf("Error: Failed to create monitor thread\n");
-		exit (1);
+		return ;
 	}
 	join_thread(table, monitor_thread);
 }

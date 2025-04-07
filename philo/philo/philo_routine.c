@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   philo_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+        */
+/*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/28 16:20:02 by thkumara          #+#    #+#             */
-/*   Updated: 2025/04/07 06:34:48 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/04/07 16:28:00 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ void	cleanup_simulation(t_table *table)
 	int		i;
 	int		join_result;
 
-	if (!table || !table->forks || !table->philo)
+	if (!table || !table->forks || !table->philo || table->no_of_philo == 1)
 		return ;
 	i = 0;
 	while (i < table->no_of_philo)
@@ -26,8 +26,7 @@ void	cleanup_simulation(t_table *table)
 		{
 			join_result = pthread_join(table->philo[i].thread, NULL);
 			if (join_result != 0)
-				printf("Error joining thread %d: %s\n",
-					i, strerror(join_result));
+				printf("Error joining thread %d\n", i);
 		}
 		i++;
 	}
@@ -50,7 +49,6 @@ void	one_philo(t_philo *philo, t_table *table)
 	philo->status = 0;
 	table->simulation_running = 0;
 	cleanup_simulation(table);
-	exit(0);
 }
 
 void	philo_eat(t_philo *philo, t_table *table)
@@ -69,7 +67,7 @@ void	philo_eat(t_philo *philo, t_table *table)
 void	philo_no_odd_even(t_philo *philo, t_table *table)
 {
 	if (philo->id % 2 != 0)
-		ft_usleep(1);
+		ft_usleep(5);
 	if (philo->id % 2 == 0)
 	{
 		pthread_mutex_lock(philo->left_fork);
@@ -100,7 +98,7 @@ void	*philosopher_routine(void *arg)
 	philo = (t_philo *)arg;
 	table = philo->table;
 	if (table->no_of_philo == 1)
-		one_philo(philo, table);
+		return (one_philo(philo, table), NULL);
 	while (1)
 	{
 		pthread_mutex_lock(&table->simulation_lock);

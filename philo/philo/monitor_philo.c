@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   monitor_philo.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+        */
+/*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/28 14:56:58 by thkumara          #+#    #+#             */
-/*   Updated: 2025/04/07 05:53:58 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/04/07 13:08:26 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -119,7 +119,7 @@ void	*monitor_philosophers(void *arg)
 			check_philo_status(table, i);
 			i++;
 		}
-		ft_usleep(10);
+		ft_usleep(5);
 	}
 	return (NULL);
 }
