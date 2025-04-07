@@ -18,13 +18,13 @@ void	init_table(t_table *table)
 	if (!table->forks)
 	{
 		printf("Memory allocation failed\n");
-		free(table->philo);
 		exit(1);
 	}
 	table->philo = malloc(sizeof(t_philo) * table->no_of_philo);
 	if (!table->philo)
 	{
 		printf("Memory allocation failed\n");
+		free(table->forks);
 		exit(1);
 	}
 	pthread_mutex_init(&table->print_lock, NULL);
@@ -57,6 +57,7 @@ void	init_philo(t_table *table)
 		table->philo[i].id = i + 1;
 		table->philo[i].eat_count = 0;
 		table->philo[i].is_full = 0;
+		table->philo[i].status = 0;
 		table->philo[i].left_fork = &table->forks[i];
 		table->philo[i].right_fork = &table->forks[(i + 1)
 			% table->no_of_philo];
@@ -67,30 +68,10 @@ void	init_philo(t_table *table)
 	}
 }
 
-void	create_thread(t_table	*table)
+void	join_thread(t_table	*table, pthread_t monitor_thread)
 {
-	int			i;
-	pthread_t	monitor_thread;
+	int	i;
 
-	i = 0;
-	while (i < table->no_of_philo)
-	{
-		printf("creating 1 thread\n");
-		if (pthread_create(&table->philo[i].thread,
-				NULL, philosopher_routine, (void *)&table->philo[i]) != 0)
-		{
-			printf("Error: Failed to create philosopher thread %d\n", i + 1);
-			exit (1);
-		}
-		i++;
-	}
-	printf("creating 2 thread\n");
-	if (pthread_create(&monitor_thread, NULL,
-			monitor_philosophers, (void *)table) != 0)
-	{
-		printf("Error: Failed to create monitor thread\n");
-		exit (1);
-	}
 	i = 0;
 	while (i < table->no_of_philo)
 	{
@@ -104,27 +85,33 @@ void	create_thread(t_table	*table)
 	if (pthread_join(monitor_thread, NULL) != 0)
 	{
 		printf("Error joining monitor thread\n");
-        exit(1);
+		exit(1);
 	}
 }
 
-void	start_simulation(int argc, char **argv)
+void	create_thread(t_table	*table)
 {
-	t_table		table;
+	int			i;
+	pthread_t	monitor_thread;
 
-	table.no_of_philo = ft_atoi(argv[1]);
-	table.time_to_die = ft_atoi(argv[2]);
-	table.time_to_eat = ft_atoi(argv[3]);
-	table.time_to_sleep = ft_atoi(argv[4]);
-	if (argc == 6)
-			table.num_each_philo_must_eat = ft_atoi(argv[5]);
-	init_table(&table);
-	// printf("table.num_each_philo_must_eat: %d\n", table.num_each_philo_must_eat);
-	init_forks(&table);
-	init_philo(&table);
-	// printf("Philo: %d, Forks: %p\n", table.no_of_philo, (void *)table.forks);
-	create_thread(&table);
-	// if (!pthread_mutex_unlock(&table.print_lock))
-	// 	printf("Warning: print_lock is still locked before destroying!\n");
-	cleanup_simulation(&table);
+	i = 0;
+	while (i < table->no_of_philo)
+	{
+		if (pthread_create(&table->philo[i].thread,
+				NULL, philosopher_routine, (void *)&table->philo[i]) != 0)
+		{
+			printf("Error: Failed to create philosopher thread %d\n", i + 1);
+			table->philo[i].thread = 0;
+			exit (1);
+		}
+		i++;
+	}
+	ft_usleep(10);
+	if (pthread_create(&monitor_thread, NULL,
+			monitor_philosophers, (void *)table) != 0)
+	{
+		printf("Error: Failed to create monitor thread\n");
+		exit (1);
+	}
+	join_thread(table, monitor_thread);
 }

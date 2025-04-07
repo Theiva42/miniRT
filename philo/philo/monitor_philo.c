@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   monitor_philo.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
+/*   By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/28 14:56:58 by thkumara          #+#    #+#             */
-/*   Updated: 2025/04/04 16:18:54 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/04/07 05:53:58 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,16 +37,37 @@ int	ft_atoi(const char *nptr)
 	return (sign * num);
 }
 
-void	philo_eaten_enough(t_table *table)
+void	clean_forks_philo(t_table *table)
 {
+	if (table->forks)
+	{
+		free(table->forks);
+		table->forks = NULL;
+	}
+	if (table->philo)
+	{
+		free(table->philo);
+		table->philo = NULL;
+	}
+}
+
+void	philo_eaten_enough(t_table *table, int eaten_enough, int i)
+{
+	if (!eaten_enough)
+		return ;
 	pthread_mutex_lock(&table->simulation_lock);
+	if (eaten_enough && !table->philo[i].is_full)
+	{
+		table->philo[i].is_full = 1;
+		table->finished_philos++;
+	}
+	pthread_mutex_unlock(&table->simulation_lock);
 	if (table->finished_philos == table->no_of_philo)
 	{
 		print_action(table, -1,
 			"All philosophers have eaten enough.Stop simulation.");
 		table->simulation_running = 0;
 	}
-	pthread_mutex_unlock(&table->simulation_lock);
 }
 
 void	check_philo_status(t_table	*table, int i)
@@ -54,35 +75,27 @@ void	check_philo_status(t_table	*table, int i)
 	int			eaten_enough;
 	long long	time_since_last_meal;
 
-	pthread_mutex_lock(&table->meal_lock);
-	time_since_last_meal = current_time() - table->philo[i].last_meal_time;
-	eaten_enough = (table->num_each_philo_must_eat > 0
-			&& table->philo[i].eat_count == table->num_each_philo_must_eat);
-	printf("num_each_philo_must_eat: %d, eat count: %d, eaten:%d\n",
-	 		table->num_each_philo_must_eat, table->philo[i].eat_count, eaten_enough);
-	pthread_mutex_unlock(&table->meal_lock);
 	pthread_mutex_lock(&table->simulation_lock);
 	if (!table->simulation_running)
 	{
 		pthread_mutex_unlock(&table->simulation_lock);
-		return;
+		return ;
 	}
+	pthread_mutex_unlock(&table->simulation_lock);
+	pthread_mutex_lock(&table->meal_lock);
+	time_since_last_meal = current_time() - table->philo[i].last_meal_time;
+	eaten_enough = (table->num_each_philo_must_eat > 0
+			&& table->philo[i].eat_count == table->num_each_philo_must_eat);
 	if (time_since_last_meal >= table->time_to_die)
 	{
 		print_action(table, table->philo[i].id, "died");
+		table->philo[i].status = 0;
 		table->simulation_running = 0;
+		pthread_mutex_unlock(&table->meal_lock);
 		return ;
 	}
-	if (eaten_enough && !table->philo[i].is_full)
-	{
-		pthread_mutex_lock(&table->simulation_lock);
-		table->philo[i].is_full = 1;
-		table->finished_philos++;
-		pthread_mutex_unlock(&table->simulation_lock);
-	}
-	// printf("Philosopher %d is full. Total finished: %d/%d\n",
-	// 	i, table->finished_philos, table->no_of_philo);
-	philo_eaten_enough(table);
+	pthread_mutex_unlock(&table->meal_lock);
+	philo_eaten_enough(table, eaten_enough, i);
 }
 
 void	*monitor_philosophers(void *arg)
@@ -106,7 +119,7 @@ void	*monitor_philosophers(void *arg)
 			check_philo_status(table, i);
 			i++;
 		}
-		usleep(10000);
+		ft_usleep(10);
 	}
 	return (NULL);
 }

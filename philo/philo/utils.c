@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
+/*   By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/05 12:32:09 by thkumara          #+#    #+#             */
-/*   Updated: 2025/04/04 16:18:20 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/04/07 05:45:53 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,17 +76,17 @@ long long	current_time(void)
 
 void	print_action(t_table *table, int id, char *action)
 {
-	if (!action)
-		action = NULL;
 	if (!table)
 	{
 		printf("Error: print_action() received NULL table!\n");
 		return ;
 	}
+	pthread_mutex_lock(&table->simulation_lock);
 	if (table->simulation_running || ft_strcmp(action, "died") == 0)
 	{
 		pthread_mutex_lock(&table->print_lock);
-		printf("[%lld] Philosopher %d %s\n", current_time(), id, action);
+		printf("%lld %d %s\n", current_time(), id, action);
 		pthread_mutex_unlock(&table->print_lock);
 	}
+	pthread_mutex_unlock(&table->simulation_lock);
 }
