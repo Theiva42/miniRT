@@ -1,18 +1,21 @@
 NAME		= minishell
 CFLAGS		= -Wall -Wextra -Werror -g
 
-LIBFT_DIR	= ./parsing/lib/libft
+LIBFT_DIR	= ./lib/libft
 
-INCLUDE		= -I./parsing/include -I$(LIBFT_DIR)
+SRC_DIR		= ./src/parsing
+SRC2_DIR	= ./src/execution
+
+INCLUDE		= -I./include -I$(LIBFT_DIR)
 
 LIBS		= -lreadline \
 			  -L$(LIBFT_DIR) -lft \
 
-SRC			= parsing/src/main.c \
-				parsing/src/lexer.c \
-				parsing/src/parser.c \
-				execution/exec.c \
-				execution/utils.c
+SRC			= $(SRC_DIR)/main.c \
+				$(SRC_DIR)/lexer.c \
+				$(SRC_DIR)/parser.c \
+				$(SRC2_DIR)/exec.c \
+				$(SRC2_DIR)/utils.c \
 
 OBJ			= $(SRC:.c=.o)
 
@@ -20,7 +23,6 @@ all: $(NAME)
 
 $(NAME): $(OBJ)
 	$(MAKE) -C $(LIBFT_DIR) CFLAGS="$(CFLAGS)"
-	$(MAKE) -C $(LIBFT_DIR) bonus CFLAGS="$(CFLAGS)"
 	cc $(CFLAGS) $(OBJ) $(LIBS) -o $(NAME)
 
 %.o: %.c
