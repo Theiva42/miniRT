@@ -6,7 +6,7 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/29 16:16:16 by thkumara          #+#    #+#             */
-/*   Updated: 2025/04/07 17:04:20 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/04/09 17:30:08 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ int	is_builtin(char	*cmd)
 {
 	if (!cmd)
 		return (0);
-	return (!ft_strcmp(cmd, "cd") || !ft_strcmp(cmd, "pwd") || !ft_strcmp(cmd, "echo")
+	return (!ft_strcmp(cmd, "cd") || !ft_strcmp(cmd, "pwd") || !ft_strcmp(cmd, "echo") || !ft_strcmp(cmd, "env")
 		|| !ft_strcmp(cmd, "exit") || !ft_strcmp(cmd, "export") || !ft_strcmp(cmd, "unset"));
 }
 
@@ -51,10 +51,10 @@ int	execute_builtin(t_command *cmd)
 		handle_echo(cmd->argv);
 	else if (!ft_strcmp(cmd->argv[0], "export"))
 		handle_export(cmd->argv[1]);
-	// else if (!ft_strcmp(cmd->argv[0], "unset"))
-	// 	handle_unset(cmd->argv[1]);
+	else if (!ft_strcmp(cmd->argv[0], "unset"))
+		handle_unset(cmd->argv[1]);
 	else if (!ft_strcmp(cmd->argv[0], "env"))
-		handle_env();
+		ft_env();
 	else if (!ft_strcmp(cmd->argv[0], "exit"))
 		exit (0);
 	else

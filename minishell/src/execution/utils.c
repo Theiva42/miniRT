@@ -71,7 +71,7 @@ int    ft_unsetenv(char *var)
             j = i;
             while(environ[j])
             {
-                environ[j] = environ[j +1];
+                environ[j] = environ[j + 1];
                 j++;
             }
             return (1);
@@ -81,11 +81,17 @@ int    ft_unsetenv(char *var)
     return (0);
 }
 
-void    handle_env()
+void    ft_env()
 {
     int i;
 
     i = 0;
+    
+    if (!environ[i])
+    {
+	 printf("No environment variables available\n");
+	 return ;
+    } 	
     while (environ[i])
     {
         printf("%s\n", environ[i]);
@@ -95,30 +101,37 @@ void    handle_env()
 void    handle_export(char  *arg)
 {
     char	**value;
-    char    **key;
+    char    **env;
     char    *existing_value;
-    // if (!arg)
-	// 	{
-	// 		write(2, "export: Argument missing\n", 26);
-	// 		return ;
-	// 	}
-        key = ft_split(arg, '=');
-		value = ft_split(NULL, ' ');
-		if (!key || !value)
+    if (!arg)
+		{
+			write(2, "export: Argument missing\n", 26);
+			return ;
+		}
+        if (arg[0])
+            env = ft_split(arg, ' ');
+        else
+            env = &arg;		    
+        int i = 0;
+        while (env[i])
         {
-            printf ("export: invalid format, use KEY=VALUE\n");
-			perror("export");
+            value = ft_split(env[i], '=');
+            i++;
+        }
+        if (!value || !value[1])
+        {
+            printf ("export: invalid format, use KEY=VALUE %s\n", value[1]);
 			return ;
         }
-        int i = 0;
-        while (key[i])
+        i = 0;
+        while (env[i])
         {
-            existing_value = getenv(key[i]);
+            existing_value = getenv(value[i]);
             if (existing_value)
-			    printf("Updating existing variable: %s=%c\n", key[i], existing_value[i]);
+			    printf("Updating existing variable: %s=%s\n", value[i], existing_value);
 		    else
-			    printf ("Creating new variable: %s=%s\n", key[i], value[i]);
-            handle_newenv(key[i], value[i]);
+			    printf ("Creating new variable: %s=%s\n", value[i], value[i+1]);
+            handle_newenv(value[i], value[i+1]);
             i++;
         }
         return ;
@@ -128,8 +141,10 @@ void    handle_export(char  *arg)
     {
         int len;
         char    *env_entry;
+        char    *env_key;
         int i;
 
+        env_key = NULL;
         len = ft_strlen(key) + ft_strlen(value) + 2;
         env_entry = malloc (len);
         if (!env_entry)
@@ -142,24 +157,27 @@ void    handle_export(char  *arg)
         ft_strcat(env_entry, value);
         i = 0;
         while (environ[i])
+        {
+            env_key = *ft_split(environ[i], '=');
+           printf("env_key %s\n", env_key);
+            if (env_key == key)
+            {
+                printf("Inside if env_key %d is %s\n", i, env_key);
+                environ[i] = env_entry;
+                return ;
+            }
             i++;
+        }
         environ[i] = env_entry;
         environ[i + 1] = NULL;
     }
 
-    int is_n_flag(const char *str)
+    int is_n_flag(char *str)
     {
-        int i;
-
-        i = 0;
         if (!str || str[0] != '-' || str[1] != 'n')
             return 0;
-        while (str[i] != '\0')
-        {
-            if (str[i] != 'n')
-                return 0;
-            i++;
-        }
+        if (str[1] != 'n')
+            return 0;
         return 1;
     }
 
@@ -169,11 +187,10 @@ void    handle_export(char  *arg)
         int i = 1;
         int newline = 0;
     
-        // printf("%s", argv[2]);
-        if (argv[i+1] && is_n_flag(argv[i+1]))
+        if (argv[i] && is_n_flag(argv[i]))
             newline = 1;
-        printf("%d", newline);
-        i = 1;
+        if (newline == 1)
+            i = 2;
         while (argv[i])
         {
             printf("%s", argv[i]);
@@ -185,15 +202,15 @@ void    handle_export(char  *arg)
             printf("\n");
     }
 
-    // void    handle_unset(char   *var)
-    // {
-    //     if (!var)
-    //     {
-    //         write(STDERR_FILENO, "unset: Argument missing\n", 24);
-    //         return ;
-    //     }
-    //     ft_unsetenv(var);
-    // }
+    void    handle_unset(char   *var)
+    {
+        if (!var)
+        {
+            printf("unset: not enough arguments\n");
+            return ;
+        }
+        ft_unsetenv(var);
+    }
 
     // void    handle_echo(char    **argv)
     // {
