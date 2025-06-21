@@ -3,12 +3,13 @@
 /*                                                        :::      ::::::::   */
 /*   utils.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
+/*   By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/05 12:32:09 by thkumara          #+#    #+#             */
-/*   Updated: 2025/03/28 16:17:45 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/04/05 13:43:31 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
 #include "philo.h"
 
 int	check_input(int argc, char **argv)
@@ -19,7 +20,7 @@ int	check_input(int argc, char **argv)
 	i = 1;
 	while (i < argc)
 	{
-		value = atoi(argv[i]);
+		value = ft_atoi(argv[i]);
 		if (!ft_isnum(argv[i]))
 		{
 			printf("Input should be valid number\n");
@@ -77,19 +78,11 @@ void	print_action(t_table *table, int id, char *action)
 {
 	if (!table)
 	{
-		pthread_mutex_lock(&table->print_lock);
 		printf("Error: print_action() received NULL table!\n");
-		pthread_mutex_unlock(&table->print_lock);
 		return ;
 	}
-	pthread_mutex_lock(&table->simulation_lock);
-	if (table->simulation_running)
-	{
-		pthread_mutex_unlock(&table->simulation_lock);
-		pthread_mutex_lock(&table->print_lock);
+	pthread_mutex_lock(&table->print_lock);
+	if (table->simulation_running || ft_strcmp(action, "died") == 0)
 		printf("[%lld] Philosopher %d %s\n", current_time(), id, action);
-		pthread_mutex_unlock(&table->print_lock);
-	}
-	else
-		pthread_mutex_unlock(&table->simulation_lock);
+	pthread_mutex_unlock(&table->print_lock);
 }
