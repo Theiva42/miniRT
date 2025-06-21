@@ -6,7 +6,11 @@
 /*   By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/05 12:32:09 by thkumara          #+#    #+#             */
+<<<<<<< HEAD:philo/philo_bk/utils.c
 /*   Updated: 2025/04/05 13:43:31 by thkumara         ###   ########.fr       */
+=======
+/*   Updated: 2025/04/07 05:45:53 by thkumara         ###   ########.fr       */
+>>>>>>> e5891a813949abebd8c57c0a514578fa46a294e2:philo/utils.c
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,8 +85,19 @@ void	print_action(t_table *table, int id, char *action)
 		printf("Error: print_action() received NULL table!\n");
 		return ;
 	}
+<<<<<<< HEAD:philo/philo_bk/utils.c
 	pthread_mutex_lock(&table->print_lock);
 	if (table->simulation_running || ft_strcmp(action, "died") == 0)
 		printf("[%lld] Philosopher %d %s\n", current_time(), id, action);
 	pthread_mutex_unlock(&table->print_lock);
+=======
+	pthread_mutex_lock(&table->simulation_lock);
+	if (table->simulation_running || ft_strcmp(action, "died") == 0)
+	{
+		pthread_mutex_lock(&table->print_lock);
+		printf("%lld %d %s\n", current_time() - table->start_time, id, action);
+		pthread_mutex_unlock(&table->print_lock);
+	}
+	pthread_mutex_unlock(&table->simulation_lock);
+>>>>>>> e5891a813949abebd8c57c0a514578fa46a294e2:philo/utils.c
 }

@@ -3,12 +3,13 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+         #
+#    By: thkumara <thkumara@student.42singapor>     +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 14:30:27 by thkumara          #+#    #+#              #
-#    Updated: 2025/03/27 14:32:36 by thkumara         ###   ########.fr        #
+#    Updated: 2025/04/07 05:57:08 by thkumara         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
+
 NAME	= philo
 
 CC	= cc
@@ -17,6 +18,7 @@ SRCS	= philo.c\
 		monitor_philo.c\
 		philo_routine.c\
 		utils.c\
+		philo_utils.c\
 		main.c
 
 OBJS	= $(SRCS:%.c=%.o)
