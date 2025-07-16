@@ -6,7 +6,7 @@
 #    By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/07/09 16:57:21 by thkumara          #+#    #+#              #
-#    Updated: 2025/07/09 17:08:42 by thkumara         ###   ########.fr        #
+#    Updated: 2025/07/14 15:56:32 by thkumara         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ NAME = phonebook
 CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 
-SRCS = main.cpp contact.cpp phonebook.cpp
+SRCS = main.cpp Contact.cpp PhoneBook.cpp
 OBJS = $(SRCS:.cpp=.o)
 
 all: $(NAME)
