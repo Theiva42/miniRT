@@ -6,7 +6,14 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/29 17:19:47 by thkumara          #+#    #+#             */
-/*   Updated: 2025/07/29 17:19:48 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/08/01 13:22:14 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#ifndef PARSER_H
+# define PARSER_H
+
+#include<fcntl.h>
+#include "minirt.h"
+
+#endif
