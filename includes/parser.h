@@ -6,7 +6,7 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/29 17:19:47 by thkumara          #+#    #+#             */
-/*   Updated: 2025/08/12 18:47:09 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/08/31 17:04:09 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,10 +15,12 @@
 
 #include <fcntl.h>
 #include "types.h"
-#include "lexer.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
+#include <ctype.h>
+#include <stdlib.h>
 
 #define MAX_TOKENS 15
 #define MAX_COORD 1000.0f
@@ -33,7 +35,9 @@
 #define MAX_DIR 1.0f
 #define MAX_THINGS 100
 
-
+#define MAX_NUMARS 10
+#define MAX_ATOMVALS 3
+#define MAX_LINE_LEN 1024
 
 enum e_shape{
     SHAPE_SPHERE,
@@ -119,45 +123,35 @@ typedef struct s_scene{
     t_shape *shapes;      
     
 } t_scene;
+enum e_numtyp {
+	INTEGER,
+	FLOAT
+};
 
-
-typedef t_thing (*t_parse_fn)(t_parser *p);
-typedef struct s_rule 
+// // generic numeric 
+typedef struct s_num
 {
-	const char  *key;
-	t_parse_fn  fn;
-} t_rule;
-
-// PARSER
-
-typedef struct s_parser
-{
-	int token_count;
-	int current_token;
-	t_token tokens[MAX_TOKENS];
-} t_parser;
-
-typedef struct s_token
-{
-	int type;
-	int line;
-	int col;
-	char *raw;
-	char *value;
-	union u_value
+	enum e_numtyp type;
+	union u_num
 	{
-		t_vec3d vec3d; // for location, direction, etc.
-		t_color color; // for color values
-		float intensity; // for light intensity
-		int fov; // for camera field of view
-	} val;
-} t_token;
+		int integer;
+		float flt;
+	} num;
+}	t_num;
+typedef struct s_payload {
+	int thing_count;
+	t_thing things[MAX_THINGS];
+}	t_payload;
 
 // TOKEN TYPES
 
 enum e_token_type
 {
 	TOKEN_EOF,
+    TOKEN_NULL,
+    TOKEN_INTEGER,
+    TOKEN_FLOAT,
+    TOKEN_TRIPLE,
 	TOKEN_ERROR,
 	TOKEN_AMBIENT,
 	TOKEN_CAMERA,
@@ -173,43 +167,81 @@ enum e_token_type
 	TOKEN_DIAMETER,
 	TOKEN_HEIGHT,
 	TOKEN_FOV,
-	TOKEN_NULL
+    TOKEN_UNKNOWN,
+    TOKEN_IDENTIFIER,
+    TOKEN_NUMBER,
+    
 };
+
+// TOKEN STRUCTURE
+typedef struct s_token
+{
+    enum e_token_type type;
+    int line;
+    int col;
+    char *raw;
+    char *value;
+    union u_value
+    {
+        t_num triplet[3]; // for location, direction, color ...
+        t_num num;
+    } val;
+} t_token;
+
+// PARSER STRUCTURE
+typedef struct s_parser
+{
+    int current_token;
+    int total_tokens;
+    int token_count; // Added to track the number of tokens
+    t_token tokens[MAX_TOKENS];
+} t_parser;
+
+// RULE STRUCTURE
+typedef struct s_rule {
+    const char *key;
+    t_thing (*fn)(t_parser *p);
+} t_rule;
 
 // PARSERS
 
-t_thing parse_ambient(char **tokens, t_scene *s, t_camera *c);
-t_thing parse_camera(char **tokens, t_scene *s, t_camera *c);
-t_thing parse_light(char **tokens, t_scene *s, t_camera *c);
-t_thing parse_sphere(char **tokens, t_scene *s, t_camera *c);
-t_thing parse_plane(char **tokens, t_scene *s, t_camera *c);
-t_thing parse_cylinder(char **tokens, t_scene *s, t_camera *c);
+t_thing parse_ambient(t_parser *p);
+t_thing parse_camera(t_parser *p);
+t_thing parse_light(t_parser *p);
+t_thing parse_sphere(t_parser *p);
+t_thing parse_plane(t_parser *p);
+t_thing parse_cylinder(t_parser *p);
 
-void parse_scene_file(const char *filename, t_scene *s, t_camera *c);
-void error_exit(const char *msg);
+t_payload parse_scene_file(const char *filename, t_scene *s, t_camera *c);
+int error_exit(const char *msg);
 
 // PARSER UTILS
 
-t_token p_consume_advance(t_parser p);
-t_token p_peek(t_parser p);
+bool tokenize_line(char *line, t_parser *p, int line_no);
+t_token p_consume_advance(t_parser *p);
+t_token p_peek(t_parser *p);
+t_token init_token(int null_token);
 
 // VALIDATORS
 
-bool	valid_coord(t_vec3d loc);
+bool	valid_coord(t_vec3d loc, float min, float max);
 bool 	valid_int_range(int thing, int min, int max);
 
-// TOKEN INTERFACE
+// PAYLOAD LOADERS
 
 t_vec3d	get_vec3d(t_token token);
 t_vec3d get_unitvec3d(t_token token); //TODO get t_uvec3d def
 int 	get_fov(t_token token);
+t_num get_atomic_num(char **line, t_parser *p);
 
 
 // OUTPUT
 
-typedef struct s_payload {
-	int thing_count;
-	t_thing things[MAX_THINGS];
-}	t_payload;
+bool lex_num(char **line, t_parser *p);
+bool sc(char **line);
+
+// TOKEN BUILDER
+
+t_token	build_token(t_num values[], int idx, t_parser *p);
 
 #endif
