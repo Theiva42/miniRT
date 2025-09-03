@@ -6,7 +6,7 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/29 17:19:47 by thkumara          #+#    #+#             */
-/*   Updated: 2025/09/02 17:09:13 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/09/03 18:53:32 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <limits.h>
-#include <ctype.h>
 #include <stdlib.h>
 
 #define MAX_TOKENS 15
@@ -220,7 +219,6 @@ int error_exit(const char *msg);
 
 bool tokenize_line(char *line, t_parser *p, int line_no);
 t_token p_consume_advance(t_parser *p);
-t_token p_peek(t_parser *p);
 t_token init_token(int null_token);
 
 // VALIDATORS
@@ -239,10 +237,13 @@ t_num get_atomic_num(char **line, t_parser *p);
 // OUTPUT
 
 bool lex_num(char **line, t_parser *p, int line_no, int start_col);
-bool sc(char **line);
 
 // TOKEN BUILDER
 
 t_token build_token(t_num values[], int idx, t_parser *p, char *raw_str);
+
+//Helper functions
+double ft_atof(const char *str);
+int ft_isspace(int c);
 
 #endif

@@ -8,23 +8,32 @@ LIBS		= -lreadline
 SRC		= Parsing/main.c \
 		Parsing/parse.c\
 		Parsing/parse_utils.c\
-		Parsing/camera.c \
 		Parsing/lexer.c\
 		Parsing/parse_rules.c\
-				
+		Parsing/helper_func.c\
 
-OBJ		= $(SRC:.c=.o)
+LIBFT  = libft/ft_atoi.c \
+	 	libft/ft_memcpy.c \
+		libft/ft_memset.c \
+		libft/ft_strchr.c \
+		libft/ft_strlen.c \
+		libft/ft_isdigit.c \
+		libft/ft_strcmp.c \
+
+
+OBJ		  = $(SRC:.c=.o)
+LIBFT_OBJ = $(LIBFT:.c=.o)
 
 all: $(NAME)
 
-$(NAME): $(OBJ)
-	cc $(CFLAGS) $(OBJ) $(LIBS) -o $(NAME)
+$(NAME): $(OBJ) $(LIBFT_OBJ)
+	cc $(CFLAGS) $(OBJ) $(LIBFT_OBJ) $(LIBS) -o $(NAME)
 
 %.o: %.c
 	cc $(CFLAGS) $(INCLUDE) -c $< -o $@
 
 clean:
-	rm -f $(OBJ)
+	rm -f $(OBJ) $(LIBFT_OBJ)
 
 fclean: clean
 	rm -f $(NAME)

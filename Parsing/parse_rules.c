@@ -6,7 +6,7 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/01 11:32:04 by thkumara          #+#    #+#             */
-/*   Updated: 2025/09/03 16:10:30 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/09/03 17:29:41 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,14 +34,14 @@ t_color get_color(t_token t)
 	t_color color;
 
 	if (t.type != TOKEN_TRIPLE)
-		error_exit("Error: color requires correct color.");
+		error_exit("Color requires correct color.");
 	color.r = t.val.triplet[0].num.integer;
 	color.g = t.val.triplet[1].num.integer;
 	color.b = t.val.triplet[2].num.integer;
 	if (!valid_int_range(color.r, MIN_COLOR, MAX_COLOR) ||
 		!valid_int_range(color.g, MIN_COLOR, MAX_COLOR) ||
 		!valid_int_range(color.b, MIN_COLOR, MAX_COLOR))
-		error_exit("Error: Color values must be between 0 and 255.");
+		error_exit("Color values must be between 0 and 255.");
 	return color;
 }
 
@@ -50,10 +50,10 @@ float get_intensity(t_token t)
 	float intensity;
 
 	if (t.type != TOKEN_SINGLE)
-		error_exit("Error: light requires correct intensity.");
+		error_exit("Light requires correct intensity.");
 	intensity = t.val.num.num.flt;
 	if (intensity < MIN_INTENSITY || intensity > MAX_INTENSITY)
-		error_exit("Error: Light intensity must be between 0.0 and 1.0.");
+		error_exit("Light intensity must be between 0.0 and 1.0.");
 	return intensity;
 }
 
@@ -73,10 +73,10 @@ float get_radius(t_token t)
 {
 	float radius;
 	if (t.type != TOKEN_SINGLE)
-		error_exit("Error: sphere requires correct radius.");
+		error_exit("Sphere requires correct radius.");
 	radius = t.val.num.num.flt;
 	if (radius <= 0.0)
-		error_exit("Error: Sphere radius must be greater than 0.");
+		error_exit("Sphere radius must be greater than 0.");
 	return (radius);
 }
 

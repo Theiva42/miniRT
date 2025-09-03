@@ -6,7 +6,7 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/01 12:07:33 by thkumara          #+#    #+#             */
-/*   Updated: 2025/08/12 17:13:51 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/09/03 18:41:22 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ int	main(int argc, char **argv)
 		printf("Error: .rt scene file not provided.\n");
 		return (EXIT_FAILURE);
 	}
-	file_len = strlen(argv[1]);
+	file_len = ft_strlen(argv[1]);
 	if (!ft_strnstr(&argv[1][file_len - 3], ".rt", 3))
 	{
 		printf("Error: Invalid scene file provided.\n");
