@@ -97,18 +97,38 @@ t_payload parse_scene_file(const char *filename, t_scene *s, t_camera *c)
 		if (!flag)
 			continue;
 		if (flag)
-		{
-        for (int i = 0; i < parser.token_count; i++)
 {
-    printf("Token[%d] = '%s' (type=%d, line=%d, col=%d)\n",
-        i,
-        parser.tokens[i].raw,
-        parser.tokens[i].type,
-        parser.tokens[i].line,
-        parser.tokens[i].col);
-}
+    printf("Tokens:\n");
+    for (i = 0; i < parser.token_count; i++)
+    {
+        t_token t = parser.tokens[i];
+        printf("  Token %d: Type=%d, Line=%d, Col=%d\n",
+               i, t.type, t.line, t.col);
+
+        if (t.type == TOKEN_SINGLE) {
+            if (t.val.num.type == FLOAT)
+                printf("    Value: %f (float)\n", t.val.num.num.flt);
+            else
+                printf("    Value: %d (int)\n", t.val.num.num.integer);
+        }
+        else if (t.type == TOKEN_TRIPLE) {
+            printf("    Values: ");
+            for (int j = 0; j < 3; j++) {
+                if (t.val.triplet[j].type == FLOAT)
+                    printf("%f ", t.val.triplet[j].num.flt);
+                else
+                    printf("%d ", t.val.triplet[j].num.integer);
+            }
+            printf("(triplet)\n");
+        }
+        else {
+            printf("    Raw='%s', Value='%s'\n",
+                   t.raw ? t.raw : "(null)",
+                   t.value ? t.value : "(null)");
+        }
     }
-		printf("Token count: %d\n", parser.token_count);
+}
+		//printf("Token count: %d, flag %d\n", parser.token_count, flag);
 		if (flag == 0)
 			break;
 		rule = get_rule(parser.tokens[0].raw);

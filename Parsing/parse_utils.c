@@ -55,9 +55,9 @@ int	get_fov(t_token t)
 {
 	int result;
 
-	if (t.type != TOKEN_FOV)
+	if (t.type != TOKEN_SINGLE)
 		error_exit("Error: camera requires correct FOV");
-	result = atoi(t.raw);
+	result = t.val.num.num.integer;
  	if (!valid_int_range(result, MIN_FOV, MAX_FOV))
 		error_exit("Error: Camera FOV must be between 0 and 180."); 
 	return result;

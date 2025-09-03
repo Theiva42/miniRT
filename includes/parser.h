@@ -6,7 +6,7 @@
 /*   By: thkumara <thkumara@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/29 17:19:47 by thkumara          #+#    #+#             */
-/*   Updated: 2025/08/31 17:04:09 by thkumara         ###   ########.fr       */
+/*   Updated: 2025/09/02 17:09:13 by thkumara         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -170,6 +170,7 @@ enum e_token_type
     TOKEN_UNKNOWN,
     TOKEN_IDENTIFIER,
     TOKEN_NUMBER,
+    TOKEN_SINGLE,
     
 };
 
@@ -237,11 +238,11 @@ t_num get_atomic_num(char **line, t_parser *p);
 
 // OUTPUT
 
-bool lex_num(char **line, t_parser *p);
+bool lex_num(char **line, t_parser *p, int line_no, int start_col);
 bool sc(char **line);
 
 // TOKEN BUILDER
 
-t_token	build_token(t_num values[], int idx, t_parser *p);
+t_token build_token(t_num values[], int idx, t_parser *p, char *raw_str);
 
 #endif
